@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XRP Gift</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.card{width:100%;max-width:440px;background:linear-gradient(160deg,#171717,#090909);border:1px solid #333;border-radius:24px;padding:30px 22px;text-align:center;box-shadow:0 0 35px rgba(255,140,0,.08)}
+.logo{color:#ff9800;font-size:28px;font-weight:bold;letter-spacing:3px}
+.subtitle{color:#ccc;margin-top:18px;font-size:16px;line-height:1.8}
+.amount{font-size:34px;font-weight:bold;margin:25px 0 8px;color:#ff9800;direction:ltr}
+.usd{color:#bbb;font-size:17px;direction:ltr}
+.line{height:1px;background:#333;margin:25px 0}
+.label{color:#999;font-size:13px;margin-bottom:8px}
+.date{font-size:16px;color:#fff;direction:ltr}
+.timer{display:flex;justify-content:center;gap:10px;margin:25px 0;direction:ltr}
+.box{background:#1d1d1d;border:1px solid #333;border-radius:12px;padding:14px 8px;min-width:68px}
+.number{font-size:25px;color:#ff9800;font-weight:bold}
+.unit{color:#aaa;font-size:12px;margin-top:5px}
+.footer{font-size:11px;color:#777;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="card">
+
+<div class="logo">XRP GIFT</div>
+
+<div class="subtitle">
+This is a small gift for the most beautiful woman in the world. Your main gift is on its way. ❤️
+</div>
+
+<div class="amount" id="xrp">Loading...</div>
+<div class="usd">$2,000.00 USD</div>
+
+<div class="line"></div>
+
+<div class="label">Lock Start Date</div>
+<div class="date">November 30, 2026</div>
+
+<div class="line"></div>
+
+<div class="label">Unlock Countdown</div>
+
+<div class="timer">
+<div class="box">
+<div class="number" id="days">45</div>
+<div class="unit">Days</div>
+</div>
+<div class="box">
+<div class="number" id="hours">00</div>
+<div class="unit">Hours</div>
+</div>
+<div class="box">
+<div class="number" id="minutes">00</div>
+<div class="unit">Minutes</div>
+</div>
+<div class="box">
+<div class="number" id="seconds">00</div>
+<div class="unit">Seconds</div>
+</div>
+</div>
+
+<div class="line"></div>
+
+<div class="label">Unlock Date</div>
+<div class="date">January 14, 2027</div>
+
+<div class="footer">
+Demo gift display · Not a funded wallet or withdrawable balance
+</div>
+
+</div>
+
+<script>
+async function loadXRP(){
+try{
+const r=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd");
+const d=await r.json();
+const amount=2000/d.ripple.usd;
+document.getElementById("xrp").innerText=
+amount.toLocaleString("en-US",{maximumFractionDigits:2})+" XRP";
+}catch(e){
+document.getElementById("xrp").innerText="XRP";
+}
+}
+
+const unlock=new Date("2027-01-14T16:06:00+03:00").getTime();
+
+function countdown(){
+const diff=unlock-Date.now();
+
+if(diff<=0){
+["days","hours","minutes","seconds"].forEach(id=>document.getElementById(id).innerText="00");
+return;
+}
+
+const d=Math.floor(diff/86400000);
+const h=Math.floor(diff/3600000%24);
+const m=Math.floor(diff/60000%60);
+const s=Math.floor(diff/1000%60);
+
+document.getElementById("days").innerText=String(d).padStart(2,"0");
+document.getElementById("hours").innerText=String(h).padStart(2,"0");
+document.getElementById("minutes").innerText=String(m).padStart(2,"0");
+document.getElementById("seconds").innerText=String(s).padStart(2,"0");
+}
+
+loadXRP();
+countdown();
+setInterval(countdown,1000);
+</script>
+</body>
+</html>
