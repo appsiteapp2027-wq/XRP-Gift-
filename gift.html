@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XRP Private Gift</title>
+<style>
+body{background:#080808;color:white;font-family:Arial;text-align:center;padding:30px 15px}
+.card{max-width:400px;margin:50px auto;background:#151515;padding:25px;border:1px solid #ff9500;border-radius:20px}
+h1,.amount{color:#ff9500}
+input,button{width:100%;padding:14px;margin-top:12px;box-sizing:border-box;border-radius:9px}
+button{background:#ff9500;border:0;font-weight:bold}
+#gift{display:none}
+.amount{font-size:32px;font-weight:bold}
+.small{color:#aaa;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+<div id="lock">
+<h1>PRIVATE GIFT</h1>
+<p>Enter your password</p>
+<input id="pass" type="password" placeholder="Password">
+<button onclick="unlock()">UNLOCK</button>
+<p id="error"></p>
+</div>
+<div id="gift">
+<h1>XRP GIFT</h1>
+<div class="amount">2,133 XRP</div>
+<p id="price">Loading price...</p>
+<div class="amount" id="value">-- USD</div>
+<p>This is a small gift for the most beautiful woman in the world.<br>Your main gift is on its way. ❤️</p>
+<p class="small">Demo gift display · Not a funded wallet or withdrawable balance</p>
+</div>
+</div>
+<script>
+function unlock(){
+if(document.getElementById('pass').value==='52195219A'){
+document.getElementById('lock').style.display='none';
+document.getElementById('gift').style.display='block';
+updatePrice();
+}else{
+document.getElementById('error').textContent='Incorrect password';
+}
+}
+async function updatePrice(){
+try{
+let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd');
+let d=await r.json();
+let p=d.ripple.usd;
+document.getElementById('price').textContent='Live XRP price: $'+p;
+document.getElementById('value').textContent='$'+(2133*p).toLocaleString('en-US',{maximumFractionDigits:2});
+}catch(e){
+document.getElementById('price').textContent='Live price unavailable';
+}
+}
+setInterval(()=>{
+if(document.getElementById('gift').style.display==='block')updatePrice();
+},60000);
+</script>
+</body>
+</html>
