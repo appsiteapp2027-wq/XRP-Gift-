@@ -1,22 +1,85 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XRP Private Gift</title>
+
 <style>
-body{background:#080808;color:white;font-family:Arial;text-align:center;padding:30px 15px}
-.card{max-width:400px;margin:50px auto;background:#151515;padding:25px;border:1px solid #ff9500;border-radius:20px}
+body{
+  background:#080808;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:30px 15px;
+}
+.card{
+  max-width:400px;
+  margin:50px auto;
+  background:#151515;
+  padding:25px;
+  border:1px solid #ff9500;
+  border-radius:20px;
+}
 h1,.amount{color:#ff9500}
-input,button{width:100%;padding:14px;margin-top:12px;box-sizing:border-box;border-radius:9px}
-button{background:#ff9500;border:0;font-weight:bold}
+input,button{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  box-sizing:border-box;
+  border-radius:9px;
+}
+button{
+  background:#ff9500;
+  border:0;
+  font-weight:bold;
+}
 #gift{display:none}
-.amount{font-size:32px;font-weight:bold}
-.small{color:#aaa;font-size:12px;line-height:1.6}
+.amount{
+  font-size:32px;
+  font-weight:bold;
+}
+.small{
+  color:#aaa;
+  font-size:12px;
+  line-height:1.6;
+}
+.timer-title{
+  color:#ff9500;
+  font-size:18px;
+  font-weight:bold;
+  margin-top:25px;
+}
+.timer{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin-top:15px;
+}
+.time-box{
+  background:#222;
+  border:1px solid #ff9500;
+  border-radius:10px;
+  padding:12px 8px;
+  min-width:65px;
+}
+.time-number{
+  color:#ff9500;
+  font-size:24px;
+  font-weight:bold;
+}
+.time-label{
+  color:#aaa;
+  font-size:10px;
+  margin-top:5px;
+}
 </style>
 </head>
+
 <body>
 <div class="card">
+
 <div id="lock">
 <h1>PRIVATE GIFT</h1>
 <p>Enter your password</p>
@@ -24,39 +87,131 @@ button{background:#ff9500;border:0;font-weight:bold}
 <button onclick="unlock()">UNLOCK</button>
 <p id="error"></p>
 </div>
+
 <div id="gift">
 <h1>XRP GIFT</h1>
+
 <div class="amount">2,133 XRP</div>
+
 <p id="price">Loading price...</p>
 <div class="amount" id="value">-- USD</div>
-<p>This is a small gift for the most beautiful woman in the world.<br>Your main gift is on its way. ❤️</p>
-<p class="small">Demo gift display · Not a funded wallet or withdrawable balance</p>
+
+<p>
+This is a small gift for the most beautiful woman in the world.<br>
+Your main gift is on its way. ❤️
+</p>
+
+<p class="small">
+Virtual gift preview · No withdrawable XRP is held
+</p>
+
+<div class="timer-title">COUNTDOWN</div>
+
+<div class="timer">
+  <div class="time-box">
+    <div class="time-number" id="days">29</div>
+    <div class="time-label">DAYS</div>
+  </div>
+  <div class="time-box">
+    <div class="time-number" id="hours">00</div>
+    <div class="time-label">HOURS</div>
+  </div>
+  <div class="time-box">
+    <div class="time-number" id="minutes">00</div>
+    <div class="time-label">MINUTES</div>
+  </div>
+  <div class="time-box">
+    <div class="time-number" id="seconds">00</div>
+    <div class="time-label">SECONDS</div>
+  </div>
+</div>
+
 </div>
 </div>
+
 <script>
+const XRP_AMOUNT = 2133;
+const PASSWORD = '52195219A';
+const GIFT_DURATION_DAYS = 29;
+const STORAGE_KEY = 'xrp_gift_first_visit';
+
 function unlock(){
-if(document.getElementById('pass').value==='52195219A'){
-document.getElementById('lock').style.display='none';
-document.getElementById('gift').style.display='block';
-updatePrice();
-}else{
-document.getElementById('error').textContent='Incorrect password';
+  if(document.getElementById('pass').value === PASSWORD){
+    document.getElementById('lock').style.display='none';
+    document.getElementById('gift').style.display='block';
+
+    startCountdown();
+    updatePrice();
+  }else{
+    document.getElementById('error').textContent='Incorrect password';
+  }
 }
-}
+
 async function updatePrice(){
-try{
-let r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd');
-let d=await r.json();
-let p=d.ripple.usd;
-document.getElementById('price').textContent='Live XRP price: $'+p;
-document.getElementById('value').textContent='$'+(2133*p).toLocaleString('en-US',{maximumFractionDigits:2});
-}catch(e){
-document.getElementById('price').textContent='Live price unavailable';
+  try{
+    const response = await fetch(
+      'https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=usd'
+    );
+
+    const data = await response.json();
+    const price = data.ripple.usd;
+
+    document.getElementById('price').textContent =
+      'Live XRP price: $' + price;
+
+    document.getElementById('value').textContent =
+      '$' + (XRP_AMOUNT * price).toLocaleString('en-US',{
+        maximumFractionDigits:2
+      });
+
+  }catch(error){
+    document.getElementById('price').textContent =
+      'Live price unavailable';
+  }
 }
+
+function startCountdown(){
+  let startTime = localStorage.getItem(STORAGE_KEY);
+
+  if(!startTime){
+    startTime = Date.now();
+    localStorage.setItem(STORAGE_KEY, startTime);
+  }
+
+  const endTime =
+    Number(startTime) + GIFT_DURATION_DAYS * 24 * 60 * 60 * 1000;
+
+  function updateCountdown(){
+    const remaining = Math.max(0, endTime - Date.now());
+
+    const days = Math.floor(remaining / (1000*60*60*24));
+    const hours = Math.floor((remaining / (1000*60*60)) % 24);
+    const minutes = Math.floor((remaining / (1000*60)) % 60);
+    const seconds = Math.floor((remaining / 1000) % 60);
+
+    document.getElementById('days').textContent =
+      String(days).padStart(2,'0');
+
+    document.getElementById('hours').textContent =
+      String(hours).padStart(2,'0');
+
+    document.getElementById('minutes').textContent =
+      String(minutes).padStart(2,'0');
+
+    document.getElementById('seconds').textContent =
+      String(seconds).padStart(2,'0');
+  }
+
+  updateCountdown();
+  setInterval(updateCountdown,1000);
 }
+
 setInterval(()=>{
-if(document.getElementById('gift').style.display==='block')updatePrice();
+  if(document.getElementById('gift').style.display === 'block'){
+    updatePrice();
+  }
 },60000);
 </script>
+
 </body>
 </html>
